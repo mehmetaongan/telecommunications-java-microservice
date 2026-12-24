@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: subscription-service
+  version: 1.0.0
+  description: Each synthetic line is unique and has an immutable package. DEMO_1024 provides 1024 MB and DEMO_100 provides 100 MB.
+servers:
+  - url: http://127.0.0.1:8081
+paths:
+  /subscriptions:
+    post:
+      operationId: createSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateSubscription'}
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Subscription'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: LINE_ALREADY_EXISTS
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /subscriptions/{subscriptionId}:
+    get:
+      operationId: getSubscription
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Subscription'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: SUBSCRIPTION_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /internal/subscriptions/{subscriptionId}/package:
+    get:
+      operationId: getPackage
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Package'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: SUBSCRIPTION_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  schemas:
+    CreateSubscription:
+      type: object
+      additionalProperties: false
+      required: [lineCode, packageId]
+      properties:
+        lineCode: {type: string, pattern: '^[A-Z0-9_-]{1,32}$'}
+        packageId: {type: string, enum: [DEMO_1024, DEMO_100]}
+    Subscription:
+      type: object
+      additionalProperties: false
+      required: [subscriptionId, lineCode, packageId]
+      properties:
+        subscriptionId: {type: string, format: uuid}
+        lineCode: {type: string, pattern: '^[A-Z0-9_-]{1,32}$'}
+        packageId: {type: string, enum: [DEMO_1024, DEMO_100]}
+    Package:
+      type: object
+      additionalProperties: false
+      required: [packageId, initialQuotaMb]
+      properties:
+        packageId: {type: string, enum: [DEMO_1024, DEMO_100]}
+        initialQuotaMb: {type: integer, format: int32, minimum: 1}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: {type: string, description: Error code given in the HTTP response description}
+        message: {type: string}

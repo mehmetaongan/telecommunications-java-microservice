@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: demo_admin
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  subscription-service:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/subscription
+    volumes:
+      - ./services/subscription-service/target/subscription-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java", "-jar", "/app.jar"]
+    ports:
+      - "127.0.0.1:${SUBSCRIPTION_PORT:-8081}:8081"
+
+  usage-service:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/usage
+      SUBSCRIPTION_BASE_URL: http://subscription-service:8081
+    volumes:
+      - ./services/usage-service/target/usage-service-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java", "-jar", "/app.jar"]
+    ports:
+      - "127.0.0.1:${USAGE_PORT:-8082}:8082"
+
+volumes:
+  pgdata:

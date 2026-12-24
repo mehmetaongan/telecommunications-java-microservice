@@ -1,0 +1,23 @@
+server:
+  address: 127.0.0.1
+  port: 8081
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: subscription-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:55432/subscription
+    username: subscription_app
+    password: demo_subscription
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    validate-migration-naming: true
+management:
+  endpoint:
+    health:
+      show-details: always

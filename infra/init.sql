@@ -1,0 +1,18 @@
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+
+CREATE ROLE subscription_app LOGIN PASSWORD 'demo_subscription';
+CREATE DATABASE subscription;
+REVOKE ALL ON DATABASE subscription FROM PUBLIC;
+GRANT CONNECT ON DATABASE subscription TO subscription_app;
+\connect subscription
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE, CREATE ON SCHEMA public TO subscription_app;
+
+CREATE ROLE usage_app LOGIN PASSWORD 'demo_usage';
+CREATE DATABASE usage;
+REVOKE ALL ON DATABASE usage FROM PUBLIC;
+GRANT CONNECT ON DATABASE usage TO usage_app;
+\connect usage
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE, CREATE ON SCHEMA public TO usage_app;

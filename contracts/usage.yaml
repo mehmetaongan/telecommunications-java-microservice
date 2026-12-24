@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: usage-service
+  version: 1.0.0
+  description: Single billing period. PUT initializes the quota using the internal package API and preserves the balance on retries. A 503 during initialization creates no record. Consumption is local. Replaying an event with the same subscription and amount returns the original result, including 422. Changing the amount returns 409.
+servers:
+  - url: http://127.0.0.1:8082
+paths:
+  /subscriptions/{subscriptionId}/quota:
+    put:
+      operationId: openQuota
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Balance'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: SUBSCRIPTION_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: SUBSCRIPTION_UNAVAILABLE
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /subscriptions/{subscriptionId}/consumptions:
+    post:
+      operationId: consume
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Consumption'}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Result'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: QUOTA_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: EVENT_AMOUNT_CONFLICT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          description: INSUFFICIENT_QUOTA
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /subscriptions/{subscriptionId}/balance:
+    get:
+      operationId: getBalance
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Balance'}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          description: QUOTA_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  schemas:
+    Consumption:
+      type: object
+      additionalProperties: false
+      required: [eventId, amountMb]
+      properties:
+        eventId: {type: string, format: uuid}
+        amountMb: {type: integer, format: int32, minimum: 1}
+    Result:
+      type: object
+      additionalProperties: false
+      required: [eventId, amountMb, remainingMb]
+      properties:
+        eventId: {type: string, format: uuid}
+        amountMb: {type: integer, format: int32, minimum: 1}
+        remainingMb: {type: integer, format: int32, minimum: 0}
+    Balance:
+      type: object
+      additionalProperties: false
+      required: [subscriptionId, remainingMb]
+      properties:
+        subscriptionId: {type: string, format: uuid}
+        remainingMb: {type: integer, format: int32, minimum: 0}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: {type: string, description: Error code given in the HTTP response description}
+        message: {type: string}

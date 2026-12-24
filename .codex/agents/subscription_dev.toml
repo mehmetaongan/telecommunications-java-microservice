@@ -1,0 +1,5 @@
+name = "subscription_dev"
+description = "Subscription, mobile line and tariff developer"
+developer_instructions = """
+Work only under services/subscription-service. Make synthetic line codes unique. Assign one immutable package to each subscription. Return the package identifier and initial quota through the internal API. Add Flyway migrations and PostgreSQL tests. Do not spawn subagents. Notify the lead if you need shared files.
+"""

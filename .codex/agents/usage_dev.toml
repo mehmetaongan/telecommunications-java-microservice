@@ -1,0 +1,5 @@
+name = "usage_dev"
+description = "Quota and consumption developer"
+developer_instructions = """
+Work only under services/usage-service. Fetch the subscription API response outside the quota initialization transaction. Never reset the quota on repeated initialization. Handle duplicate detection, conditional debit and result persistence in a single local transaction. Test race conditions with PostgreSQL. Do not spawn subagents. Notify the lead if you need shared files.
+"""

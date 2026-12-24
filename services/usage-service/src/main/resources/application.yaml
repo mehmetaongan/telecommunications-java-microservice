@@ -1,0 +1,28 @@
+server:
+  address: 127.0.0.1
+  port: 8082
+subscription:
+  base-url: ${SUBSCRIPTION_BASE_URL:http://127.0.0.1:8081}
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+  application:
+    name: usage-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:55432/usage
+    username: usage_app
+    password: demo_usage
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    validate-migration-naming: true
+management:
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,47 @@
+# Maven, JVM and local test output
+target/
+*.class
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+*.local.properties
+application-local.*
+application-secrets.*
+settings.xml
+.secrets/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# Local PostgreSQL data and exports (keep Flyway SQL)
+pgdata/
+postgres-data/
+*.dump
+*.sql.gz
+
+# IDE, OS and editor files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
